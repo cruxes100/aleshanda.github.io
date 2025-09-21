@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Aleshanda</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #87CEFA; /* Fondo de color celeste */
+            text-align: center;
+            overflow: hidden;
+            position: relative;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        svg {
+            width: 100%;
+            height: 100%;
+        }
+        .stem {
+            stroke: #388E3C;
+            stroke-width: 5;
+            fill: none;
+            stroke-linecap: round;
+        }
+        .leaf {
+            fill: #388E3C;
+            transform-origin: center;
+            animation: leaf-sway 3s ease-in-out infinite alternate;
+        }
+        .flower {
+            opacity: 0;
+            transform-origin: center bottom;
+            animation: sway 4s ease-in-out infinite alternate;
+            cursor: pointer;
+        }
+        .flower:hover {
+            filter: drop-shadow(0 0 8px #FFD700);
+        }
+        .petal {
+            fill: #FFD700;
+        }
+        .center {
+            fill: #FFC125;
+            stroke: #FFD700;
+            stroke-width: 2;
+        }
+        .message-box {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            max-width: 90%;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .sun {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            transition: opacity 1s ease-in-out, transform 1s ease-in-out;
+            z-index: 5;
+            opacity: 0;
+            transform: scale(0.5);
+        }
+        .sun-rays {
+            fill: #FFD700;
+        }
+        .sun-face {
+            fill: #FFC125;
+        }
+        .photo {
+            margin-top: 1rem;
+            border-radius: 50%;
+            border: 4px solid #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+        @keyframes sway {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(5deg); }
+        }
+        @keyframes leaf-sway {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(-10deg); }
+        }
+        @media (max-width: 600px) {
+            .message-box {
+                font-size: 16px;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-[#87CEFA] flex items-center justify-center min-h-screen">
+    <div class="container flex flex-col items-center justify-center">
+        <h1 class="text-4xl font-extrabold mb-8 text-white text-shadow-lg drop-shadow-md">Para Aleshanda</h1>
+        
+        <!-- Sol sonriente -->
+        <svg id="smilingSun" class="sun" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <g>
+                <!-- Rayos del sol -->
+                <path d="M 50 0 L 55 15 L 65 5 L 60 20 L 75 15 L 70 30 L 85 25 L 80 40 L 95 35 L 90 50 L 95 65 L 80 60 L 85 75 L 70 70 L 75 85 L 60 80 L 65 95 L 55 90 L 50 100 L 45 90 L 35 95 L 40 80 L 25 85 L 30 70 L 15 75 L 20 60 L 5 65 L 10 50 L 5 35 L 20 40 L 15 25 L 30 30 L 25 15 L 40 20 L 35 5 L 45 15 Z" class="sun-rays"/>
+                <!-- Cara del sol -->
+                <circle cx="50" cy="50" r="30" class="sun-face"/>
+                <!-- Ojos -->
+                <circle cx="38" cy="45" r="4" fill="#333"/>
+                <circle cx="62" cy="45" r="4" fill="#333"/>
+                <!-- Boca -->
+                <path d="M 40 60 Q 50 75 60 60" stroke="#333" stroke-width="3" fill="transparent"/>
+            </g>
+        </svg>
+
+        <svg id="flowerCanvas" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"></svg>
+        
+        <div class="absolute bottom-8 z-20">
+            <button id="generatePoemBtn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition duration-300 transform hover:scale-105">
+                Generar Poema ✨
+            </button>
+        </div>
+
+        <div id="poemContainer" class="message-box">
+            <p id="poemText"></p>
+            <!-- Contenedor para la foto -->
+            <img id="aleshandaPhoto" class="photo" src="https://placehold.co/100x100/CCCCCC/000000?text=Foto" alt="Foto de Aleshanda">
+        </div>
+    </div>
+
+    <script>
+        const numRows = 4;
+        const numCols = 3;
+        const padding = 50;
+        const flowerSize = 100;
+
+        function createFlower(x, y, idPrefix, svgContent) {
+            const flower = `
+                <g id="${idPrefix}" class="flower">
+                    <path class="stem" d="M${x},${y + 150} C${x-5},${y+75} ${x+5},${y+50} ${x},${y}" />
+                    <circle cx="${x - 10}" cy="${y + 70}" r="25" class="leaf" transform="rotate(20 ${x-10} ${y+70})" />
+                    <circle cx="${x + 10}" cy="${y + 40}" r="25" class="leaf" transform="rotate(-20 ${x+10} ${y+40})" />
+                    <circle cx="${x}" cy="${y}" r="30" class="petal" />
+                    <circle cx="${x - 25}" cy="${y - 25}" r="25" class="petal" />
+                    <circle cx="${x + 25}" cy="${y - 25}" r="25" class="petal" />
+                    <circle cx="${x - 25}" cy="${y + 25}" r="25" class="petal" />
+                    <circle cx="${x + 25}" cy="${y + 25}" r="25" class="petal" />
+                    <circle cx="${x}" cy="${y}" r="20" class="center" />
+                </g>
+            `;
+            svgContent.push(flower);
+        }
+
+        function createFlowers() {
+            const svgContent = [];
+            const svgCanvas = document.getElementById('flowerCanvas');
+            const svgWidth = svgCanvas.clientWidth;
+            const svgHeight = svgCanvas.clientHeight;
+            const spacingX = (svgWidth - 2 * padding) / (numCols - 1);
+            const spacingY = (svgHeight - 2 * padding) / (numRows - 1);
+            
+            let idCounter = 1;
+            for (let row = 0; row < numRows; row++) {
+                for (let col = 0; col < numCols; col++) {
+                    const x = padding + col * spacingX;
+                    const y = padding + row * spacingY;
+                    createFlower(x, y, `flower${idCounter}`, svgContent);
+                    idCounter++;
+                }
+            }
+            svgCanvas.innerHTML = svgContent.join('');
+        }
+
+        function animateFlowers() {
+            const flowers = document.querySelectorAll('.flower');
+            flowers.forEach((flower, index) => {
+                setTimeout(() => {
+                    flower.style.opacity = 1;
+                }, index * 200);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            createFlowers();
+            animateFlowers();
+        });
+
+        // Lógica del sol sonriente
+        const smilingSun = document.getElementById('smilingSun');
+        const sunInterval = 5000;
+        const sunDuration = 1000;
+
+        setInterval(() => {
+            const randomX = Math.random() * (window.innerWidth - 120);
+            const randomY = Math.random() * (window.innerHeight / 2);
+            smilingSun.style.left = `${randomX}px`;
+            smilingSun.style.top = `${randomY}px`;
+            
+            smilingSun.style.opacity = 1;
+            smilingSun.style.transform = `scale(1) rotate(${Math.random() * 360}deg)`;
+
+            setTimeout(() => {
+                smilingSun.style.opacity = 0;
+                smilingSun.style.transform = `scale(0.5) rotate(${Math.random() * 360}deg)`;
+            }, sunDuration);
+
+        }, sunInterval);
+
+        const generatePoemBtn = document.getElementById('generatePoemBtn');
+        const poemContainer = document.getElementById('poemContainer');
+        const poemText = document.getElementById('poemText');
+        const aleshandaPhoto = document.getElementById('aleshandaPhoto');
+
+        // Lista de poemas sin connotación romántica
+        const poems = [
+            "Amarillas flores, sol en tu mano, para Aleshanda, en cada mañana. Tu risa ilumina el jardín, tu alma es el más bello jazmín.",
+            "Como un campo de girasoles, tu presencia, Aleshanda, resplandece. Eres la luz que el mundo anhela, la más pura y radiante de las estrellas.",
+            "Un destello dorado, un dulce aroma, para la chica que la alegría asoma. Aleshanda, eres la razón de esta amarilla y bella canción.",
+            "Las flores amarillas susurran tu nombre, en el viento que suavemente te nombra. Eres un regalo del sol, que nos trae paz y color.",
+            "Pétalos de oro, suave brisa, tu sonrisa, Aleshanda, es mi divisa. En cada flor veo tu luz, una amistad que siempre nos une.",
+            "Tejiendo un manto de oro, la flor de la vida, un gran tesoro. Aleshanda, nuestra amistad es sincera, la más pura y verdadera primavera.",
+            "Que estas flores te digan lo que siento, en cada pétalo, en cada momento. Para Aleshanda, mi gran amiga, mi sol, mi calma, mi color.",
+            "El amarillo del sol en las flores, refleja tu alma sin errores. Aleshanda, eres un don, mi más sincera y bella canción.",
+            "Como una flor de un jardín secreto, eres la magia, mi gran reto. Aleshanda, mi corazón te honra, con esta flor que tu amistad adorna.",
+            "Mil flores amarillas para ti, mi Aleshanda, mi razón de ser feliz. Cada pétalo un rayo de sol, para nuestra amistad de gran valor."
+        ];
+
+        // Lista de URLs de fotos (puedes reemplazar estas URLs por las de las fotos que desees)
+        const photoUrls = [
+            "imagenes/imagen1.png",
+            "imagenes/imagen2.png",
+            "imagenes/imagen3.png",
+            "imagenes/imagen4.png",
+			"imagenes/imagen5.png",
+			"imagenes/imagen6.png",
+        ];
+        
+        generatePoemBtn.addEventListener('click', () => {
+            const randomPoemIndex = Math.floor(Math.random() * poems.length);
+            const randomPhotoIndex = Math.floor(Math.random() * photoUrls.length);
+
+            poemText.textContent = poems[randomPoemIndex];
+            aleshandaPhoto.src = photoUrls[randomPhotoIndex];
+            
+            poemContainer.style.opacity = 1;
+            aleshandaPhoto.style.opacity = 1;
+        });
+    </script>
+</body>
+</html>
